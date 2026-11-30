@@ -1,0 +1,33 @@
+# Start everything:  docker compose up --build
+# Citizen app:       http://localhost:3000
+# Dashboard:         http://localhost:3000/officials/
+name: bolkar
+
+services:
+  app:
+    build:
+      context: ./docker
+      dockerfile: app.Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./docker
+      dockerfile: backend.Dockerfile
+    # Every variable is optional and no .env file is needed. See .env.example.
+    environment:
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      BOLKAR_CLAUDE_MODEL: ${BOLKAR_CLAUDE_MODEL:-claude-opus-5-5}
+      BOLKAR_OFFICIAL_CODE: ${BOLKAR_OFFICIAL_CODE:-block-office-demo}
+    volumes:
+      - data:/data
+    restart: unless-stopped
+
+volumes:
+  data:
