@@ -73,7 +73,40 @@ flowchart LR
 - **Works without keys.** Local parsing, OCR and keyword extraction run when no AI key is set.
 - **Privacy.** Document photos are read in memory and never saved. Audit entries mask identity and account numbers.
 
-## Run it
+## Run it with Docker
+
+Needs only Docker with Compose, and an internet connection for the first build, which takes several minutes.
+
+```bash
+git clone https://github.com/OPTRONIX-10/scaler-x-whisperflow-hack.git
+cd scaler-x-whisperflow-hack
+docker compose up --build
+```
+
+| Open | What you see |
+| --- | --- |
+| http://localhost:3000 | Citizen app |
+| http://localhost:3000/officials/ | Officials' dashboard, access code `block-office-demo` |
+
+**No keys and no `.env` file are needed.** Without keys, the app uses the browser's speech, local OCR and keyword
+extraction. To try Sarvam or Claude, copy `.env.example` to `.env` and fill in a key.
+
+Use Chrome and allow the microphone. Browsers allow the microphone only on `localhost` or HTTPS; elsewhere, every
+step can still be tapped. Spoken answers in Chrome can take about six seconds to register.
+
+Compose builds the latest `master` of the three repositories above. `docker compose down -v` stops everything and
+clears the demo data.
+
+```text
+docker-compose.yml         The app on port 3000, and the backend
+docker/app.Dockerfile      Builds the citizen app and dashboard, served by nginx
+docker/backend.Dockerfile  Builds the API
+docker/bundle-fonts.sh     Bundles the Hindi font into the app
+docker/nginx.conf          Puts the app, dashboard and API on one port
+.env.example               Optional settings
+```
+
+## Run it without Docker
 
 Needs [uv](https://docs.astral.sh/uv/), Node.js 22.12+, and Flutter with Dart 3.13.7+. Use one terminal for each.
 
@@ -134,9 +167,8 @@ The demo application belongs to Kamla Devi, a fictional citizen whose income cer
 | DigiLocker, OTP, government submission | Mocked |
 | Aadhaar | Length check only, no verification |
 
-**Testing:** 107 backend tests and 6 Flutter tests. The correction loop was run in a browser up to resubmission,
-and a new application was run in Chrome with scripted Hindi speech up to the cross-check. The final approval is
-covered by backend tests.
+**Testing:** 107 backend tests and 6 Flutter tests. In the Docker build, a full new application and the whole correction
+loop, through resubmission and approval, were run in Chrome with scripted Hindi speech.
 
 **Known limits:** real sign-in and encryption are not built, real microphone speech has not been formally tested,
 and OCR will struggle with Hindi-only papers and real Aadhaar layouts. A live camera test missed an issue date.
